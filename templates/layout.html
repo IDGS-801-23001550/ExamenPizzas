@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pizzería Bobinsky</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <nav class="mb-10 text-center">
+        <h1 class="text-5xl title-font mb-4">PIZZERÍA BOBINSKY</h1>
+        <div class="flex justify-center gap-8 border-t border-b border-amber-600 py-4">
+            <a href="{{ url_for('pedidos.registro_pedido') }}" class="text-xl">★ Nuevo Pedido</a>
+        </div>
+    </nav>
+
+    <main class="container mx-auto max-w-4xl">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="bobinsky-frame p-4 mb-6 text-amber-500 italic">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="bobinsky-frame p-8">
+            {% block container %}{% endblock %}
+        </div>
+    </main>
+
+</body>
+</html>

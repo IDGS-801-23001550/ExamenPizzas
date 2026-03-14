@@ -1,0 +1,100 @@
+{% extends "layout.html" %}
+{% block container %}
+<form method="POST" class="space-y-8">
+    {{ form.csrf_token }}
+
+    <div class="panel-bobinsky grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+        <h2 class="col-span-full title-circo text-2xl mb-2">★ Datos del Cliente</h2>
+        <div>
+            <label class="block text-amber-400 font-bold">Nombre</label>
+            {{ form.nombre(class="w-full bg-transparent border-b-2 border-amber-600 focus:border-amber-400 outline-none p-1") }}
+        </div>
+        <div>
+            <label class="block text-amber-400 font-bold">Dirección</label>
+            {{ form.direccion(class="w-full bg-transparent border-b-2 border-amber-600 focus:border-amber-400 outline-none p-1") }}
+        </div>
+        <div>
+            <label class="block text-amber-400 font-bold">Teléfono</label>
+            {{ form.telefono(class="w-full bg-transparent border-b-2 border-amber-600 focus:border-amber-400 outline-none p-1") }}
+        </div>
+        <div>
+            <label class="block text-amber-400 font-bold">Fecha</label>
+            {{ form.fecha(class="w-full bg-transparent border-b-2 border-amber-600 focus:border-amber-400 outline-none p-1") }}
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="panel-bobinsky">
+            <p class="title-circo border-b border-amber-600 mb-4 pb-2">★ Tamaño Pizza</p>
+            {% for subfield in form.tamano %}
+            <label class="flex items-center space-x-2 mb-2 cursor-pointer hover:text-amber-400 transition-colors">
+                {{ subfield() }} <span>{{ subfield.label.text }}</span>
+            </label>
+            {% endfor %}
+        </div>
+        <div class="panel-bobinsky">
+            <p class="title-circo border-b border-amber-600 mb-4 pb-2">★ Ingredientes</p>
+            {% for subfield in form.ingredientes %}
+            <label class="flex items-center space-x-2 mb-2 cursor-pointer hover:text-amber-400 transition-colors">
+                {{ subfield() }} <span>{{ subfield.label.text }}</span>
+            </label>
+            {% endfor %}
+        </div>
+        <div class="panel-bobinsky flex flex-col justify-center items-center gap-4">
+            <label class="title-circo">Num de Pizzas</label>
+            {{ form.cantidad(class="bg-[#1e293b] border-2 border-amber-600 rounded text-center w-20 p-1") }}
+            <button type="submit" name="btn_agregar" class="btn-circo w-full">Agregar al Carrito</button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="panel-bobinsky overflow-x-auto">
+            <h3 class="title-circo mb-4">★ Tu Pedido</h3>
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-amber-400 border-b border-amber-600">
+                        <th class="p-2">X</th>
+                        <th class="p-2">Tamaño</th>
+                        <th class="p-2">Ingredientes</th>
+                        <th class="p-2">Cant.</th>
+                        <th class="p-2">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in carrito %}
+                    <tr class="border-b border-white/10">
+                        <td class="p-2 text-center"><input type="checkbox" name="indices_quitar" value="{{ loop.index0 }}"></td>
+                        <td class="p-2">{{ item.tamano }}</td>
+                        <td class="p-2">{{ item.ingredientes }}</td>
+                        <td class="p-2 text-center">{{ item.cantidad }}</td>
+                        <td class="p-2 text-right text-amber-400">${{ "%.2f"|format(item.subtotal) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="mt-6 flex gap-4">
+                <button type="submit" name="btn_quitar" class="bg-red-900/50 border border-red-500 text-red-200 px-4 py-2 rounded hover:bg-red-900">Quitar</button>
+                <button type="submit" name="btn_terminar" class="btn-circo flex-grow">Terminar Pedido</button>
+            </div>
+        </div>
+
+        <div class="panel-bobinsky">
+            <h3 class="title-circo mb-4">★ Ventas del día</h3>
+            <div class="space-y-3 mb-6">
+                {% for pedido, cliente in pedidos_hoy %}
+                <div class="flex justify-between border-b border-white/10 pb-1">
+                    <span>{{ cliente.nombre }}</span>
+                    <span class="text-amber-400 font-bold">${{ "%.2f"|format(pedido.total) }}</span>
+                </div>
+                {% else %}
+                <p class="text-slate-400 italic">No hay pedidos hoy.</p>
+                {% endfor %}
+            </div>
+            <p class="text-right text-2xl font-bold border-t border-amber-600 pt-4">
+                Total: <span class="text-amber-400">${{ "%.2f"|format(ventas_total) }}</span>
+            </p>
+            <a href="/ventas/consultar" class="btn-circo block text-center mt-4">Consultar Ventas Totales</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

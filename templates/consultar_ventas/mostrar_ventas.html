@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+{% block container %}
+<div class="panel-bobinsky p-8 max-w-4xl mx-auto">
+    <h2 class="text-3xl title-circo mb-6 text-center">★ Consulta de Ventas ★</h2>
+
+    <form method="POST" class="flex flex-wrap gap-4 mb-8 p-4 bg-[#1e293b] rounded-lg border border-[#fbbf24]/30">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <select name="tipo" class="bg-[#0f172a] text-white border border-[#fbbf24] p-2 rounded focus:outline-none">
+            <option value="dia">Por Día (Lunes, Martes...)</option>
+            <option value="mes">Por Mes (Enero, Febrero...)</option>
+        </select>
+        
+        <input type="text" name="busqueda" placeholder="Escribe aquí..." 
+               class="bg-[#0f172a] text-white border-b-2 border-[#fbbf24] p-2 flex-grow focus:outline-none">
+        
+        <button type="submit" class="btn-circo">Buscar</button>
+    </form>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b-2 border-[#fbbf24] title-circo">
+                    <th class="p-3">ID Pedido</th>
+                    <th class="p-3">Fecha</th>
+                    <th class="p-3">Total</th>
+                    <th class="p-3">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in ventas %}
+                <tr class="border-b border-[#fbbf24]/20 hover:bg-[#1e293b] transition-colors">
+                    <td class="p-3 font-bold">{{ v.id_pedido }}</td>
+                    <td class="p-3">{{ v.fecha }}</td>
+                    <td class="p-3 text-[#fbbf24]">${{ "%.2f"|format(v.total) }}</td>
+                    <td class="p-3">
+                        <a href="{{ url_for('detalles.ver_detalle', id_pedido=v.id_pedido) }}" 
+                           class="text-[#fbbf24] hover:text-white underline">Ver Detalles</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="p-6 text-center italic text-slate-400">No se encontraron ventas para esta búsqueda.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-8 p-4 border-t border-[#fbbf24] text-right">
+        <span class="text-xl title-circo">Total Acumulado: </span>
+        <span class="text-2xl font-bold text-[#fbbf24]">${{ "%.2f"|format(total_general) }}</span>
+    </div>
+
+    <a href="{{ url_for('pedidos.registro_pedido') }}"
+       class="block w-full text-center mt-6 py-3 btn-circo text-lg">
+        ← Regresar al Pedido
+    </a>
+</div>
+{% endblock %}
